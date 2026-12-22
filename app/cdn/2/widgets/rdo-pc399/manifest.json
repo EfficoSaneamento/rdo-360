@@ -1,0 +1,24 @@
+{
+  "name": "rdo-pc399",
+  "label": "RDO 360 | PC 399",
+  "type": "widget",
+  "version": "1.0.0",
+  "exbVersion": "1.21.0",
+  "author": "Effico Saneamento",
+  "description": "Painéis do RDO do PC 399 (Obras executivas do Lote 03): visão executiva com boletim automático, pulso da obra, produção e curva acumulada, operação (jornadas, efetivo, paralisações), validação GGO com checklist automático e boletim do RDO para impressão. Respeita os filtros do app.",
+  "copyright": "",
+  "license": "http://www.apache.org/licenses/LICENSE-2.0",
+  "dependency": [
+    "jimu-arcgis"
+  ],
+  "defaultSize": {
+    "width": 1200,
+    "height": 800
+  },
+  "translatedLocales": [
+    "en"
+  ],
+  "properties": {
+    "hasSettingPage": false
+  }
+}
