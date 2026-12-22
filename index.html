@@ -1,44 +1,74 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
-<title>RDO 360 · PC 399</title>
-<style>
-  :root { --navy:#173445; --navy-2:#1f3b4d; --verde:#687b58; --verde-claro:#a9cc8c; --fundo:#f4f7f2; --linha:#d7e1d4; --texto:#31434b; --mudo:#60727a; }
-  * { box-sizing:border-box; } html, body { margin:0; }
-  body { min-height:100vh; display:flex; flex-direction:column; background:var(--fundo); color:var(--texto); font-family:"Segoe UI",Arial,sans-serif; }
-  .hero { background:radial-gradient(1200px 400px at 85% -10%, rgba(169,204,140,.22), transparent 60%), linear-gradient(160deg, var(--navy) 0%, var(--navy-2) 100%); color:#fff; padding:40px 16px 96px; }
-  .hero__in { max-width:860px; margin:0 auto; }
-  .hero h1 { margin:0 0 6px; font-size:clamp(24px,3.2vw,34px); }
-  .hero p { margin:0; font-size:15px; color:rgba(255,255,255,.78); }
-  .hero .tag { display:inline-block; margin-top:14px; padding:4px 10px; border-radius:999px; background:rgba(169,204,140,.16); color:var(--verde-claro); font-size:12px; font-weight:600; letter-spacing:.04em; }
-  main { flex:1; width:100%; max-width:860px; margin:-64px auto 0; padding:0 16px 32px; }
-  a.card { display:block; text-decoration:none; color:inherit; background:#fff; border:1px solid var(--linha); border-top:6px solid var(--verde); border-radius:14px; padding:24px; box-shadow:0 10px 30px rgba(23,52,69,.10); transition:box-shadow .18s, transform .18s; }
-  a.card:hover, a.card:focus-visible { box-shadow:0 18px 40px rgba(23,52,69,.18); transform:translateY(-3px); }
-  .card h2 { margin:0 0 8px; font-size:22px; color:var(--navy); }
-  .card p { margin:0 0 14px; font-size:14px; line-height:1.55; }
-  .card ul { margin:0; padding:0; list-style:none; display:flex; flex-wrap:wrap; gap:6px; }
-  .card li { font-size:12px; font-weight:600; padding:4px 10px; border-radius:999px; background:var(--fundo); border:1px solid var(--linha); }
-  .card .ir { margin-top:16px; font-weight:700; color:var(--verde); }
-  footer { text-align:center; font-size:12px; color:var(--mudo); padding:16px; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>RDO 360 · PC 399</title>
+  <link rel="icon" href="logo.png">
+  <link rel="preconnect" href="https://js.arcgis.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#f4f5f0; --muted:#5f6b66; --navy:#1f3b4d; --verde:#687b58; }
+    html, body { margin:0; height:100%; }
+    body { background:var(--bg); font-family:"Hanken Grotesk","Segoe UI",Arial,sans-serif; color:#24323a; }
+    #splash { position:fixed; inset:0; display:grid; place-content:center; gap:18px; justify-items:center; text-align:center; padding:16px; }
+    #splash img { width:180px; }
+    #splash p { margin:0; color:var(--muted); font-size:15px; }
+    #erro { display:none; max-width:420px; font-size:13.5px; line-height:1.5; color:#7a2e12; background:#fff4ec; border:1px solid #f4c7a8; border-radius:10px; padding:10px 14px; }
+    #erro button { margin-top:8px; border:0; border-radius:8px; padding:8px 16px; background:var(--navy); color:#fff; font:inherit; font-weight:600; cursor:pointer; }
+  </style>
+  <script type="module" src="https://js.arcgis.com/5.2/"></script>
 </head>
 <body>
-  <section class="hero"><div class="hero__in">
-    <h1>RDO 360 · Obras executivas do Lote 03</h1>
-    <p>PC 399 · Relatório Diário de Obra · Effico Saneamento</p>
-    <span class="tag">ACESSO COM A CONTA ARCGIS DA EFFICO</span>
-  </div></section>
-  <main>
-    <a class="card" href="./app/">
-      <h2>Abrir o RDO 360</h2>
-      <p>Boletim automático do dia, pulso da obra, avanço físico com projeção de término, produção, jornadas e paralisações, fila de validação do GGO com checklist automático e o RDO em formato de documento para imprimir.</p>
-      <ul><li>Visão Executiva</li><li>Mapa da Obra</li><li>Produção</li><li>RDOs</li><li>Operação</li><li>Validação</li></ul>
-      <div class="ir">Entrar →</div>
-    </a>
-  </main>
-  <footer>Os dados ficam no ArcGIS Online da Effico. Sem login, as páginas abrem vazias.</footer>
+  <div id="splash">
+    <img src="logo.png" alt="Effico Saneamento">
+    <p id="splash-msg">Conectando ao ArcGIS…</p>
+    <div id="erro"></div>
+  </div>
+  <script type="module">
+    // Login do RDO 360: OAuth do ArcGIS Online por redirecionamento (sem pop-up), como no PC 398.
+    // Com a sessão aberta, segue para o app do Experience Builder (app/), que reaproveita o login da conta.
+    const CFG = {
+      portal: "https://efficoutilities.maps.arcgis.com",
+      appId: "lNYt5AOFsvNkreve" // manter igual ao $clientId do atualizar-site.ps1
+    };
+    const msg = (t) => { document.getElementById("splash-msg").textContent = t; };
+    const destino = () => {
+      const u = new URL("./app/", location.href);
+      const pagina = new URLSearchParams(location.search).get("page") || sessionStorage.getItem("rdo360.page");
+      if (pagina) u.searchParams.set("page", pagina);
+      sessionStorage.removeItem("rdo360.page");
+      return u.href;
+    };
+    function falhou(e) {
+      console.error(e);
+      msg("Não foi possível entrar.");
+      const box = document.getElementById("erro");
+      box.style.display = "block";
+      box.innerHTML = "Verifique a conexão e se a sua conta ArcGIS é da Effico.<br><button type='button'>Tentar de novo</button>";
+      box.querySelector("button").onclick = () => location.replace(location.pathname);
+    }
+    (async () => {
+      const [OAuthInfo, esriId] = await $arcgis.import([
+        "@arcgis/core/identity/OAuthInfo.js",
+        "@arcgis/core/identity/IdentityManager.js"
+      ]);
+      esriId.registerOAuthInfos([new OAuthInfo({ appId: CFG.appId, portalUrl: CFG.portal, popup: false })]);
+      const sharing = CFG.portal + "/sharing";
+      try {
+        await esriId.checkSignInStatus(sharing);
+        msg("Abrindo o RDO 360…");
+        location.replace(destino());
+      } catch {
+        const p = new URLSearchParams(location.search).get("page");
+        if (p) sessionStorage.setItem("rdo360.page", p);
+        msg("Redirecionando para o login do ArcGIS…");
+        await esriId.getCredential(sharing); // redireciona a página
+      }
+    })().catch(falhou);
+  </script>
 </body>
 </html>
